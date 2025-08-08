@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staccade - Troxler Meditation Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .fixation-point {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: #fff;
+            border-radius: 50%;
+            z-index: 10;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        }
+
+        .troxler-ring {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fadeInOut 6s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100vh;
+            background: rgba(20, 20, 30, 0.95);
+            backdrop-filter: blur(10px);
+            transition: right 0.3s ease;
+            z-index: 100;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .menu-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(40, 40, 50, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 101;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(60, 60, 70, 0.9);
+            transform: scale(1.05);
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: #fff;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle span::before,
+        .menu-toggle span::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 2px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle span::before {
+            top: -6px;
+        }
+
+        .menu-toggle span::after {
+            top: 6px;
+        }
+
+        .menu-toggle.active span {
+            background: transparent;
+        }
+
+        .menu-toggle.active span::before {
+            top: 0;
+            transform: rotate(45deg);
+        }
+
+        .menu-toggle.active span::after {
+            top: 0;
+            transform: rotate(-45deg);
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-group:last-child {
+            border-bottom: none;
+        }
+
+        .control-group h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 5px;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #4a9eff;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #4a9eff;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        select option {
+            background: #1a1a2e;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4a9eff;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #3a8eef;
+            transform: translateY(-1px);
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            margin-bottom: 10px;
+            color: #4a9eff;
+        }
+
+        .info-box p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+        }
+
+        .github-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4a9eff;
+            text-decoration: none;
+            font-size: 13px;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .github-link:hover {
+            color: #6ab7ff;
+            transform: translateX(2px);
+        }
+
+        .github-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .preset-btn {
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        .timer {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 30, 0.8);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 50;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+
+        .timer:hover {
+            opacity: 1;
+        }
+
+        .collapsible {
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        .collapsible::after {
+            content: '▼';
+            font-size: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .collapsible.collapsed::after {
+            transform: rotate(-90deg);
+        }
+
+        .collapsible-content {
+            max-height: 500px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible-content.collapsed {
+            max-height: 0;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="fixation-point" id="fixationPoint"></div>
+    
+    <div class="menu-toggle" id="menuToggle">
+        <span></span>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <h2 style="margin-bottom: 20px; font-size: 24px;">Staccade</h2>
+        
+        <div class="info-box">
+            <h4 class="collapsible" id="infoToggle">About & Instructions</h4>
+            <div class="collapsible-content" id="infoContent">
+                <p>Staccade uses the Troxler effect to induce meditative states. When you fixate on the central point, peripheral patterns naturally fade from your vision.</p>
+                <p><strong>Instructions:</strong></p>
+                <p>1. Focus on the central white dot</p>
+                <p>2. Keep your gaze steady - patterns will fade</p>
+                <p>3. Use peripheral fading as meditation anchor</p>
+                <p>4. Adjust settings to your preference</p>
+                <p><strong>Tips:</strong> Dim room lighting and sit 50-70cm from screen for best effect.</p>
+                <a href="https://github.com/1ps0/staccade" target="_blank" class="github-link">
+                    <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    View on GitHub
+                </a>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <h3>Presets</h3>
+            <div class="preset-grid">
+                <button class="preset-btn" onclick="applyPreset('focus')">Quick Focus</button>
+                <button class="preset-btn" onclick="applyPreset('deep')">Deep Meditation</button>
+                <button class="preset-btn" onclick="applyPreset('sleep')">Sleep Induction</button>
+                <button class="preset-btn" onclick="applyPreset('energy')">Energy Reset</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <h3>Visual Settings</h3>
+            <label>Pattern Type</label>
+            <select id="patternType">
+                <option value="rings">Gradient Rings</option>
+                <option value="dots">Dot Array</option>
+                <option value="mandala">Mandala</option>
+                <option value="spiral">Spiral</option>
+            </select>
+
+            <label>Effect Intensity: <span id="intensityVal">50</span>%</label>
+            <input type="range" id="intensity" min="10" max="100" value="50">
+
+            <label>Fade Speed: <span id="fadeSpeedVal">6</span>s</label>
+            <input type="range" id="fadeSpeed" min="2" max="15" value="6" step="0.5">
+
+            <label>Color Scheme</label>
+            <select id="colorScheme">
+                <option value="blue">Cool Blue</option>
+                <option value="purple">Purple</option>
+                <option value="green">Green</option>
+                <option value="amber">Amber</option>
+                <option value="mono">Monochrome</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <h3>Audio Settings</h3>
+            <label>Noise Type</label>
+            <select id="noiseType">
+                <option value="none">None</option>
+                <option value="brown">Brown Noise</option>
+                <option value="pink">Pink Noise</option>
+                <option value="white">White Noise</option>
+            </select>
+
+            <label>Volume: <span id="volumeVal">30</span>%</label>
+            <input type="range" id="volume" min="0" max="100" value="30">
+
+            <label>Binaural Beat</label>
+            <select id="binauralBeat">
+                <option value="none">None</option>
+                <option value="theta">Theta (5Hz)</option>
+                <option value="alpha">Alpha (10Hz)</option>
+                <option value="delta">Delta (2Hz)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <h3>Session</h3>
+            <label>Duration</label>
+            <select id="duration">
+                <option value="5">5 minutes</option>
+                <option value="10">10 minutes</option>
+                <option value="15">15 minutes</option>
+                <option value="20">20 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="0">Unlimited</option>
+            </select>
+
+            <button id="startStop">Start Session</button>
+        </div>
+    </div>
+
+    <div class="timer" id="timer" style="display: none;">
+        <span id="timerDisplay">00:00</span>
+    </div>
+
+    <script>
+        // Core state
+        let isRunning = false;
+        let sessionTimer = null;
+        let sessionStartTime = null;
+        let sessionDuration = 0;
+        let audioContext = null;
+        let noiseNode = null;
+        let gainNode = null;
+        let animationFrame = null;
+
+        // Canvas setup
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Menu toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            sidebar.classList.toggle('open');
+        });
+
+        // Info box toggle
+        const infoToggle = document.getElementById('infoToggle');
+        const infoContent = document.getElementById('infoContent');
+        
+        infoToggle.addEventListener('click', () => {
+            infoToggle.classList.toggle('collapsed');
+            infoContent.classList.toggle('collapsed');
+        });
+
+        // Control bindings
+        document.getElementById('intensity').addEventListener('input', (e) => {
+            document.getElementById('intensityVal').textContent = e.target.value;
+        });
+
+        document.getElementById('fadeSpeed').addEventListener('input', (e) => {
+            document.getElementById('fadeSpeedVal').textContent = e.target.value;
+            updateFadeSpeed();
+        });
+
+        document.getElementById('volume').addEventListener('input', (e) => {
+            document.getElementById('volumeVal').textContent = e.target.value;
+            updateVolume();
+        });
+
+        // Pattern rendering
+        function drawPattern() {
+            const patternType = document.getElementById('patternType').value;
+            const intensity = document.getElementById('intensity').value / 100;
+            const colorScheme = document.getElementById('colorScheme').value;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const time = Date.now() / 1000;
+            
+            switch(patternType) {
+                case 'rings':
+                    drawRings(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'dots':
+                    drawDots(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'mandala':
+                    drawMandala(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'spiral':
+                    drawSpiral(centerX, centerY, intensity, colorScheme, time);
+                    break;
+            }
+            
+            if (isRunning) {
+                animationFrame = requestAnimationFrame(drawPattern);
+            }
+        }
+
+        function drawRings(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const opacity = (Math.sin(time / fadeSpeed * Math.PI * 2) + 1) / 2 * intensity * 0.4;
+            
+            for (let i = 5; i > 0; i--) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 100 * i, 0, Math.PI * 2);
+                ctx.strokeStyle = colors[0] + Math.floor(opacity * 255).toString(16).padStart(2, '0');
+                ctx.lineWidth = 30;
+                ctx.stroke();
+            }
+        }
+
+        function drawDots(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const gridSize = 50;
+            const dotSize = 8;
+            
+            for (let x = gridSize; x < canvas.width; x += gridSize) {
+                for (let y = gridSize; y < canvas.height; y += gridSize) {
+                    const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
+                    if (dist > 100 && dist < 400) {
+                        const opacity = (Math.sin((time / fadeSpeed + dist / 100) * Math.PI * 2) + 1) / 2 * intensity * 0.3;
+                        ctx.fillStyle = colors[1] + Math.floor(opacity * 255).toString(16).padStart(2, '0');
+                        ctx.beginPath();
+                        ctx.arc(x, y, dotSize, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        function drawMandala(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const petals = 12;
+            
+            for (let i = 0; i < petals; i++) {
+                const angle = (i / petals) * Math.PI * 2;
+                const opacity = (Math.sin((time / fadeSpeed + i / 3) * Math.PI * 2) + 1) / 2 * intensity * 0.3;
+                
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(angle);
+                
+                ctx.fillStyle = colors[0] + Math.floor(opacity * 255).toString(16).padStart(2, '0');
+                ctx.beginPath();
+                ctx.ellipse(150, 0, 80, 30, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+
+        function drawSpiral(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const rotation = time * 0.5;
+            
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            
+            for (let i = 0; i < 200; i++) {
+                const angle = i * 0.2;
+                const radius = i * 2;
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                
+                const opacity = (Math.sin((time / fadeSpeed + i / 20) * Math.PI * 2) + 1) / 2 * intensity * 0.2;
+                ctx.fillStyle = colors[1] + Math.floor(opacity * 255).toString(16).padStart(2, '0');
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.restore();
+        }
+
+        function getColors(scheme) {
+            const schemes = {
+                blue: ['#4a9eff', '#2e7bc4', '#6ab7ff'],
+                purple: ['#9c27b0', '#7b1fa2', '#ba68c8'],
+                green: ['#4caf50', '#388e3c', '#81c784'],
+                amber: ['#ff9800', '#f57c00', '#ffb74d'],
+                mono: ['#ffffff', '#cccccc', '#999999']
+            };
+            return schemes[scheme] || schemes.blue;
+        }
+
+        function updateFadeSpeed() {
+            const fadeSpeed = document.getElementById('fadeSpeed').value;
+            document.querySelectorAll('.troxler-ring').forEach(ring => {
+                ring.style.animationDuration = fadeSpeed + 's';
+            });
+        }
+
+        // Audio functions
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function startNoise() {
+            const noiseType = document.getElementById('noiseType').value;
+            if (noiseType === 'none') return;
+            
+            initAudio();
+            
+            const bufferSize = 4096;
+            noiseNode = audioContext.createScriptProcessor(bufferSize, 1, 1);
+            
+            if (noiseType === 'white') {
+                noiseNode.onaudioprocess = (e) => {
+                    const output = e.outputBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = Math.random() * 2 - 1;
+                    }
+                };
+            } else if (noiseType === 'pink') {
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                noiseNode.onaudioprocess = (e) => {
+                    const output = e.outputBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        b0 = 0.99886 * b0 + white * 0.0555179;
+                        b1 = 0.99332 * b1 + white * 0.0750759;
+                        b2 = 0.96900 * b2 + white * 0.1538520;
+                        b3 = 0.86650 * b3 + white * 0.3104856;
+                        b4 = 0.55000 * b4 + white * 0.5329522;
+                        b5 = -0.7616 * b5 - white * 0.0168980;
+                        output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+                        b6 = white * 0.115926;
+                    }
+                };
+            } else if (noiseType === 'brown') {
+                let lastOut = 0.0;
+                noiseNode.onaudioprocess = (e) => {
+                    const output = e.outputBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        output[i] = (lastOut + (0.02 * white)) / 1.02;
+                        lastOut = output[i];
+                        output[i] *= 3.5;
+                    }
+                };
+            }
+            
+            gainNode = audioContext.createGain();
+            gainNode.gain.value = document.getElementById('volume').value / 100;
+            
+            noiseNode.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+        }
+
+        function stopNoise() {
+            if (noiseNode) {
+                noiseNode.disconnect();
+                noiseNode = null;
+            }
+            if (gainNode) {
+                gainNode.disconnect();
+                gainNode = null;
+            }
+        }
+
+        function updateVolume() {
+            if (gainNode) {
+                gainNode.gain.value = document.getElementById('volume').value / 100;
+            }
+        }
+
+        // Session management
+        function startSession() {
+            isRunning = true;
+            sessionStartTime = Date.now();
+            sessionDuration = parseInt(document.getElementById('duration').value) * 60;
+            
+            document.getElementById('startStop').textContent = 'Stop Session';
+            document.getElementById('timer').style.display = 'block';
+            
+            startNoise();
+            drawPattern();
+            
+            if (sessionDuration > 0) {
+                sessionTimer = setInterval(updateTimer, 1000);
+            } else {
+                sessionTimer = setInterval(updateTimer, 1000);
+            }
+        }
+
+        function stopSession() {
+            isRunning = false;
+            
+            document.getElementById('startStop').textContent = 'Start Session';
+            document.getElementById('timer').style.display = 'none';
+            
+            if (sessionTimer) {
+                clearInterval(sessionTimer);
+                sessionTimer = null;
+            }
+            
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+            
+            stopNoise();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (sessionDuration > 0 && elapsed >= sessionDuration) {
+                stopSession();
+            }
+        }
+
+        document.getElementById('startStop').addEventListener('click', () => {
+            if (isRunning) {
+                stopSession();
+            } else {
+                startSession();
+            }
+        });
+
+        // Presets
+        function applyPreset(preset) {
+            const presets = {
+                focus: {
+                    pattern: 'rings',
+                    intensity: 70,
+                    fadeSpeed: 4,
+                    color: 'blue',
+                    noise: 'pink',
+                    volume: 30,
+                    duration: 5
+                },
+                deep: {
+                    pattern: 'mandala',
+                    intensity: 40,
+                    fadeSpeed: 8,
+                    color: 'purple',
+                    noise: 'brown',
+                    volume: 25,
+                    duration: 20
+                },
+                sleep: {
+                    pattern: 'spiral',
+                    intensity: 30,
+                    fadeSpeed: 10,
+                    color: 'amber',
+                    noise: 'brown',
+                    volume: 20,
+                    duration: 30
+                },
+                energy: {
+                    pattern: 'dots',
+                    intensity: 60,
+                    fadeSpeed: 3,
+                    color: 'green',
+                    noise: 'white',
+                    volume: 35,
+                    duration: 10
+                }
+            };
+            
+            const settings = presets[preset];
+            if (settings) {
+                document.getElementById('patternType').value = settings.pattern;
+                document.getElementById('intensity').value = settings.intensity;
+                document.getElementById('intensityVal').textContent = settings.intensity;
+                document.getElementById('fadeSpeed').value = settings.fadeSpeed;
+                document.getElementById('fadeSpeedVal').textContent = settings.fadeSpeed;
+                document.getElementById('colorScheme').value = settings.color;
+                document.getElementById('noiseType').value = settings.noise;
+                document.getElementById('volume').value = settings.volume;
+                document.getElementById('volumeVal').textContent = settings.volume;
+                document.getElementById('duration').value = settings.duration;
+                
+                updateFadeSpeed();
+                
+                if (isRunning) {
+                    stopSession();
+                    setTimeout(startSession, 100);
+                }
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ') {
+                e.preventDefault();
+                if (isRunning) {
+                    stopSession();
+                } else {
+                    startSession();
+                }
+            } else if (e.key === 'Escape') {
+                menuToggle.click();
+            }
+        });
+    </script>
+</body>
+</html>
