@@ -135,6 +135,95 @@
             transform: scale(1.05);
         }
 
+        .floating-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            flex-direction: row;
+            gap: 15px;
+            z-index: 200;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .floating-controls.visible {
+            display: flex;
+        }
+
+        .floating-controls:hover {
+            opacity: 1;
+        }
+
+        .micro-control {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(20, 20, 30, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 20px;
+            color: white;
+        }
+
+        .micro-control:hover {
+            background: rgba(40, 40, 50, 0.9);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: scale(1.1);
+        }
+
+        .intensity-wheel {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #333 0deg, #666 var(--intensity-angle, 180deg), #333 var(--intensity-angle, 180deg));
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .session-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            flex-direction: column;
+        }
+
+        .session-overlay.active {
+            display: flex;
+        }
+
+        .breath-indicator {
+            width: 100px;
+            height: 100px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            margin-bottom: 20px;
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(0.8); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
         .menu-toggle span {
             display: block;
             width: 20px;
@@ -386,31 +475,49 @@
         
 
         <div class="control-group">
-            <h3>Presets</h3>
+            <h3>Session Presets</h3>
             <div class="preset-grid">
-                <button class="preset-btn" onclick="applyPreset('focus')">Quick Focus</button>
-                <button class="preset-btn" onclick="applyPreset('deep')">Deep Meditation</button>
-                <button class="preset-btn" onclick="applyPreset('sleep')">Sleep Induction</button>
-                <button class="preset-btn" onclick="applyPreset('energy')">Energy Reset</button>
+                <button class="preset-btn" onclick="applyPreset('focus')">🎯 Sharp Focus</button>
+                <button class="preset-btn" onclick="applyPreset('flow')">🌊 Flow State</button>
+                <button class="preset-btn" onclick="applyPreset('deep')">🧘 Deep Release</button>
+                <button class="preset-btn" onclick="applyPreset('explore')">🔮 Mind Bend</button>
             </div>
         </div>
 
         <div class="control-group">
             <h3>Visual Settings</h3>
-            <label>Pattern Type</label>
+            <label>Meditation Pattern</label>
             <select id="patternType">
-                <option value="rings">Gradient Rings</option>
-                <option value="dots">Dot Array</option>
-                <option value="mandala">Mandala</option>
-                <option value="spiral">Spiral</option>
-                <option value="grid">Scintillating Grid</option>
-                <option value="drift">Peripheral Drift</option>
-                <option value="moire">Moiré Waves</option>
-                <option value="afterimage">Afterimage Ghosts</option>
-                <option value="opticflow">Optic Flow</option>
-                <option value="stroboscopic">Stroboscopic Motion</option>
-                <option value="kanizsa">Kanizsa Triangles</option>
-                <option value="breathingdots">Breathing Dots</option>
+                <optgroup label="🎯 FOCUS - Sharp Attention">
+                    <option value="grid">Sharp Focus Grid</option>
+                    <option value="rings">Soft Focus Rings</option>
+                    <option value="afterimage">Color Flash Focus</option>
+                </optgroup>
+                <optgroup label="🌊 FLOW - Movement & Rhythm">
+                    <option value="drift">Motion Flow</option>
+                    <option value="moire">Wave Patterns</option>
+                    <option value="spiral">Gentle Spiral</option>
+                    <option value="opticflow">Depth Flow</option>
+                </optgroup>
+                <optgroup label="🧘 DEEP - Dissolution">
+                    <option value="breathingdots">Breath Sync</option>
+                    <option value="lilac">Vanishing Points</option>
+                    <option value="dots">Fading Dots</option>
+                </optgroup>
+                <optgroup label="🔮 EXPLORE - Reality Bending">
+                    <option value="stroboscopic">Motion Pulse</option>
+                    <option value="kanizsa">Edge Play</option>
+                    <option value="pinna">Rotation Illusion</option>
+                    <option value="ebbinghaus">Size Shift</option>
+                    <option value="mullerlyer">Line Bend</option>
+                    <option value="cafewall">Wall Shift</option>
+                    <option value="fraser">Spiral Illusion</option>
+                    <option value="leviant">Ray Pulse</option>
+                    <option value="stereokinetic">Depth Spin</option>
+                    <option value="benham">Color Spin</option>
+                    <option value="necker">Reality Flip</option>
+                    <option value="mandala">Sacred Geometry</option>
+                </optgroup>
             </select>
 
             <label>Effect Intensity: <span id="intensityVal">50</span>%</label>
@@ -463,7 +570,8 @@
                 <option value="0">Unlimited</option>
             </select>
 
-            <button id="startStop">Start Session</button>
+            <button id="startStop">🧘 Begin Practice</button>
+            <button id="minimalMode" style="margin-top: 10px; width: 100%; background: rgba(60,60,70,0.8); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; color: #fff; padding: 8px; cursor: pointer;">🌌 Minimal Mode</button>
         </div>
     </div>
 
@@ -504,6 +612,32 @@
                 </a>
             </div>
         </div>
+    </div>
+
+    <!-- Floating Micro-Controls -->
+    <div class="floating-controls" id="floatingControls">
+        <div class="intensity-wheel" id="intensityWheel" title="Scroll to adjust intensity">
+            <span id="intensityDisplay">50</span>
+        </div>
+        <div class="micro-control" id="patternNext" title="Next pattern in category">
+            ⚡
+        </div>
+        <div class="micro-control" id="breathToggle" title="Toggle breath sync">
+            🫁
+        </div>
+        <div class="micro-control" id="minimalToggle" title="Minimal mode (ESC)">
+            🌙
+        </div>
+    </div>
+
+    <!-- Session Overlay -->
+    <div class="session-overlay" id="sessionOverlay">
+        <div class="breath-indicator"></div>
+        <div style="color: rgba(255,255,255,0.8); font-size: 18px; text-align: center; margin-bottom: 20px;">
+            Focus on the center point<br>
+            <small style="opacity: 0.6;">Press ESC to show controls</small>
+        </div>
+        <div class="timer" id="overlayTimer" style="font-size: 24px; color: rgba(255,255,255,0.5);">00:00</div>
     </div>
 
     <div class="timer" id="timer" style="display: none;">
@@ -1667,19 +1801,235 @@
             }
         }
 
-        // Keyboard shortcuts
+        // Pattern Categories for organized browsing
+        const patternCategories = {
+            focus: ['grid', 'rings', 'afterimage'],
+            flow: ['drift', 'moire', 'spiral', 'opticflow'],
+            deep: ['breathingdots', 'lilac', 'dots'],
+            explore: ['stroboscopic', 'kanizsa', 'pinna', 'ebbinghaus', 'mullerlyer', 'cafewall', 'fraser', 'leviant', 'stereokinetic', 'benham', 'necker', 'mandala']
+        };
+
+        let currentCategory = 'focus';
+        let sessionState = 'idle';
+
+        // Browser Extension API
+        window.Staccade = {
+            session: {
+                start: () => { if (!isRunning) startSession(); return isRunning; },
+                stop: () => { if (isRunning) stopSession(); return !isRunning; },
+                pause: () => { if (isRunning) stopSession(); return true; },
+                resume: () => { if (!isRunning) startSession(); return true; },
+                getIntensity: () => parseInt(document.getElementById('intensity').value),
+                setIntensity: (value) => {
+                    const intensity = document.getElementById('intensity');
+                    const newValue = Math.max(0, Math.min(150, value));
+                    intensity.value = newValue;
+                    document.getElementById('intensityVal').textContent = newValue;
+                    return newValue;
+                },
+                getPattern: () => document.getElementById('patternType').value,
+                setPattern: (name) => {
+                    const allPatterns = Object.values(patternCategories).flat();
+                    if (allPatterns.includes(name)) {
+                        document.getElementById('patternType').value = name;
+                        if (isRunning) drawPattern();
+                        return true;
+                    }
+                    return false;
+                },
+                getDuration: () => parseInt(document.getElementById('duration').value),
+                setDuration: (minutes) => {
+                    document.getElementById('duration').value = minutes;
+                    return minutes;
+                },
+                isRunning: () => isRunning
+            },
+            patterns: {
+                list: () => Object.values(patternCategories).flat(),
+                current: () => document.getElementById('patternType').value,
+                categories: () => Object.keys(patternCategories),
+                inCategory: (category) => patternCategories[category] || [],
+                setCategory: (category) => {
+                    if (patternCategories[category]) {
+                        currentCategory = category;
+                        applyPreset(category);
+                        return true;
+                    }
+                    return false;
+                },
+                next: () => {
+                    const current = Staccade.patterns.current();
+                    const categoryPatterns = patternCategories[currentCategory] || [];
+                    const currentIndex = categoryPatterns.indexOf(current);
+                    const nextIndex = (currentIndex + 1) % categoryPatterns.length;
+                    const nextPattern = categoryPatterns[nextIndex];
+                    return Staccade.session.setPattern(nextPattern) ? nextPattern : current;
+                }
+            },
+            ui: {
+                enterMinimal: () => {
+                    if (isRunning) {
+                        sessionState = 'minimal';
+                        sidebar.classList.add('closed');
+                        infoPanel.classList.remove('open');
+                        document.getElementById('sessionOverlay').classList.add('active');
+                        menuToggle.style.display = 'none';
+                        document.getElementById('infoToggleBtn').style.display = 'none';
+                        return true;
+                    }
+                    return false;
+                },
+                exitMinimal: () => {
+                    if (sessionState === 'minimal') {
+                        sessionState = isRunning ? 'active' : 'idle';
+                        document.getElementById('sessionOverlay').classList.remove('active');
+                        menuToggle.style.display = 'flex';
+                        document.getElementById('infoToggleBtn').style.display = 'flex';
+                        return true;
+                    }
+                    return false;
+                },
+                isMinimal: () => sessionState === 'minimal',
+                getState: () => sessionState
+            },
+            settings: {
+                export: () => ({
+                    pattern: document.getElementById('patternType').value,
+                    intensity: parseInt(document.getElementById('intensity').value),
+                    fadeSpeed: parseFloat(document.getElementById('fadeSpeed').value),
+                    color: document.getElementById('colorScheme').value,
+                    noise: document.getElementById('noiseType').value,
+                    volume: parseInt(document.getElementById('volume').value),
+                    duration: parseInt(document.getElementById('duration').value),
+                    category: currentCategory
+                }),
+                import: (settings) => {
+                    if (settings.pattern) document.getElementById('patternType').value = settings.pattern;
+                    if (settings.intensity) {
+                        document.getElementById('intensity').value = settings.intensity;
+                        document.getElementById('intensityVal').textContent = settings.intensity;
+                    }
+                    if (settings.fadeSpeed) {
+                        document.getElementById('fadeSpeed').value = settings.fadeSpeed;
+                        document.getElementById('fadeSpeedVal').textContent = settings.fadeSpeed;
+                    }
+                    if (settings.color) document.getElementById('colorScheme').value = settings.color;
+                    if (settings.noise) document.getElementById('noiseType').value = settings.noise;
+                    if (settings.volume) {
+                        document.getElementById('volume').value = settings.volume;
+                        document.getElementById('volumeVal').textContent = settings.volume;
+                    }
+                    if (settings.duration) document.getElementById('duration').value = settings.duration;
+                    if (settings.category) currentCategory = settings.category;
+                    updateFadeSpeed();
+                    return true;
+                },
+                reset: () => { applyPreset('focus'); return true; }
+            },
+            _listeners: {},
+            on: function(event, callback) {
+                if (!this._listeners[event]) this._listeners[event] = [];
+                this._listeners[event].push(callback);
+            },
+            off: function(event, callback) {
+                if (this._listeners[event]) {
+                    this._listeners[event] = this._listeners[event].filter(cb => cb !== callback);
+                }
+            },
+            trigger: function(event, data) {
+                if (this._listeners[event]) {
+                    this._listeners[event].forEach(callback => {
+                        try { callback(data); } catch(e) { console.warn('Staccade event error:', e); }
+                    });
+                }
+            }
+        };
+
+        // Enhanced keyboard shortcuts
         document.addEventListener('keydown', (e) => {
             if (e.key === ' ') {
                 e.preventDefault();
                 if (isRunning) {
                     stopSession();
+                    Staccade.trigger('session-stopped', { timestamp: Date.now() });
                 } else {
                     startSession();
+                    Staccade.trigger('session-started', { timestamp: Date.now() });
                 }
             } else if (e.key === 'Escape') {
-                menuToggle.click();
+                if (sessionState === 'minimal') {
+                    Staccade.ui.exitMinimal();
+                    Staccade.trigger('minimal-exited');
+                } else if (isRunning) {
+                    Staccade.ui.enterMinimal();
+                    Staccade.trigger('minimal-entered');
+                } else {
+                    sidebar.classList.toggle('closed');
+                }
+            } else if (e.key === 'ArrowRight' && isRunning) {
+                e.preventDefault();
+                const newPattern = Staccade.patterns.next();
+                Staccade.trigger('pattern-changed', { pattern: newPattern });
             }
         });
+
+        // Minimal mode button functionality
+        document.getElementById('minimalMode').addEventListener('click', () => {
+            if (Staccade.ui.enterMinimal()) {
+                Staccade.trigger('minimal-entered');
+            }
+        });
+
+        // Floating control functionality
+        const intensityWheel = document.getElementById('intensityWheel');
+        const patternNextBtn = document.getElementById('patternNext');
+        const minimalToggleBtn = document.getElementById('minimalToggle');
+
+        // Intensity wheel scroll control
+        intensityWheel.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -5 : 5;
+            const current = Staccade.session.getIntensity();
+            const newIntensity = Staccade.session.setIntensity(current + delta);
+            intensityWheel.style.setProperty('--intensity-angle', (newIntensity / 150) * 360 + 'deg');
+            document.getElementById('intensityDisplay').textContent = newIntensity;
+            Staccade.trigger('intensity-changed', { intensity: newIntensity });
+        });
+
+        // Pattern cycling
+        patternNextBtn.addEventListener('click', () => {
+            const newPattern = Staccade.patterns.next();
+            Staccade.trigger('pattern-changed', { pattern: newPattern });
+        });
+
+        // Minimal mode toggle
+        minimalToggleBtn.addEventListener('click', () => {
+            if (Staccade.ui.enterMinimal()) {
+                Staccade.trigger('minimal-entered');
+            }
+        });
+
+        // Session state updates
+        const originalStartSession = startSession;
+        startSession = function() {
+            originalStartSession.call(this);
+            sessionState = 'active';
+            document.getElementById('floatingControls').classList.add('visible');
+            // Update intensity wheel display
+            const intensity = Staccade.session.getIntensity();
+            intensityWheel.style.setProperty('--intensity-angle', (intensity / 150) * 360 + 'deg');
+            document.getElementById('intensityDisplay').textContent = intensity;
+        };
+
+        const originalStopSession = stopSession;
+        stopSession = function() {
+            originalStopSession.call(this);
+            sessionState = 'idle';
+            document.getElementById('floatingControls').classList.remove('visible');
+            document.getElementById('sessionOverlay').classList.remove('active');
+            menuToggle.style.display = 'flex';
+            document.getElementById('infoToggleBtn').style.display = 'flex';
+        };
     </script>
 </body>
 </html>

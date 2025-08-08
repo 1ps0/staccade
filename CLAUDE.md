@@ -19,19 +19,22 @@ This is a pure HTML/CSS/JavaScript application with no build system:
 ## Architecture
 
 ### Single-File Application Structure (`staccade-v1.html`)
-- **Lines 1-470+**: Complete HTML document with embedded CSS and JavaScript
-- **CSS Section**: Styles for dual-panel layout, animations, responsive design
-- **JavaScript Section**: Application logic for meditation sessions
+- **Complete HTML document**: Embedded CSS and JavaScript (~2000+ lines)
+- **CSS Section**: Dual-panel layout, floating controls, session states, animations
+- **JavaScript Section**: Meditation session logic + browser extension API
 
-### UI Layout
-- **Left Sidebar** (`.sidebar`): Controls panel - open by default, toggleable
-  - Contains presets, visual settings, audio settings, session controls
-  - Top padding to accommodate menu button
+### UI Layout & Session States
+- **Left Sidebar** (`.sidebar`): Meditation controls - open by default
+  - Organized presets by meditation type (Focus/Flow/Deep/Explore)
+  - Pattern selection grouped by purpose with friendly names
+  - Minimal Mode button for distraction-free practice
 - **Right Info Panel** (`.info-panel`): Instructions and information - closed by default
-  - About section, instructions, tips, keyboard shortcuts
-- **Toggle Buttons**: Fixed position buttons for each panel
-  - Menu toggle (left): Hamburger/X icon animation
-  - Info toggle (right): Information icon
+- **Floating Micro-Controls**: Appear during active sessions
+  - Intensity wheel with scroll control
+  - Pattern cycling within category
+  - Minimal mode toggle
+- **Session Overlay**: Full-screen minimal mode with breathing indicator
+- **Session States**: `idle` → `active` → `minimal` → back to `idle`
 
 ### Core Technologies
 - **Graphics**: HTML5 Canvas API for pattern rendering (rings, dots, mandala, spiral)
@@ -57,22 +60,56 @@ This is a pure HTML/CSS/JavaScript application with no build system:
 - Auto-pause and completion handling
 
 **User Controls**:
-- Dual-panel interface with independent toggles
-- Keyboard shortcuts (spacebar for play/pause, escape for menu)
-- Responsive design with mobile support
+- **20 Meditation Patterns** organized by purpose (Focus/Flow/Deep/Explore)
+- **Session-Aware Interface**: UI adapts to meditation state
+- **Enhanced Keyboard Shortcuts**: Space (start/stop), Escape (minimal mode), Right arrow (next pattern)
+- **Floating Controls**: Minimal interface during active sessions
+
+## Browser Extension API (`window.Staccade`)
+
+Complete programmatic control interface for external tools:
+
+```javascript
+// Session control
+Staccade.session.start()              // Begin meditation
+Staccade.session.setIntensity(75)     // 0-150 range
+Staccade.session.setPattern('grid')   // Change pattern
+Staccade.session.isRunning()          // Check state
+
+// Pattern management  
+Staccade.patterns.categories()        // ['focus', 'flow', 'deep', 'explore']
+Staccade.patterns.setCategory('flow') // Switch meditation type
+Staccade.patterns.next()              // Cycle within category
+
+// UI states
+Staccade.ui.enterMinimal()            // Distraction-free mode
+Staccade.ui.getState()                // 'idle'|'active'|'minimal'
+
+// Events & Settings
+Staccade.on('session-started', callback)
+Staccade.settings.export()            // For backup/sync
+```
+
+## Pattern Categories
+
+- **🎯 FOCUS**: Sharp attention (Grid, Rings, Color Flash)
+- **🌊 FLOW**: Movement patterns (Motion Flow, Wave Patterns, Depth Flow) 
+- **🧘 DEEP**: Dissolution states (Breath Sync, Vanishing Points, Fading Dots)
+- **🔮 EXPLORE**: Reality bending (Motion Pulse, Edge Play, Size Shift, etc.)
 
 ## Design Specification
 
 Refer to `troxler-meditation-tool-design.md` for detailed specifications on:
 - Visual patterns and Troxler effect implementation
-- Audio component specifications
+- Audio component specifications  
 - User experience flow
 - Safety considerations
 
 ## Important Considerations
 
-- The application uses visual effects that may trigger photosensitive epilepsy
-- Canvas rendering performance varies by device - test on target hardware
-- Web Audio API requires user interaction to start (browser security)
-- All features must work without server-side components
-- Menu button z-index layering ensures it stays accessible above panels
+- **Meditation-Focused**: Choice architecture reduces decision fatigue
+- **Flow State Protection**: Minimal UI disruption during practice
+- **Browser Extension Ready**: Clean API for external control
+- **Session Progression**: UI adapts from setup → active → minimal modes
+- **Performance**: 20 patterns with canvas optimization for smooth 60fps
+- **Safety**: Photosensitive epilepsy warnings and intensity controls
