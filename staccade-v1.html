@@ -62,8 +62,26 @@
         .sidebar {
             position: fixed;
             top: 0;
-            right: -300px;
+            left: 0;
             width: 300px;
+            height: 100vh;
+            background: rgba(20, 20, 30, 0.95);
+            backdrop-filter: blur(10px);
+            transition: left 0.3s ease;
+            z-index: 100;
+            overflow-y: auto;
+            padding: 70px 20px 20px 20px;
+        }
+
+        .sidebar.closed {
+            left: -300px;
+        }
+
+        .info-panel {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
             height: 100vh;
             background: rgba(20, 20, 30, 0.95);
             backdrop-filter: blur(10px);
@@ -73,11 +91,29 @@
             padding: 20px;
         }
 
-        .sidebar.open {
+        .info-panel.open {
             right: 0;
         }
 
         .menu-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(40, 40, 50, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 103;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-toggle {
             position: fixed;
             top: 20px;
             right: 20px;
@@ -94,7 +130,7 @@
             transition: all 0.3s ease;
         }
 
-        .menu-toggle:hover {
+        .menu-toggle:hover, .info-toggle:hover {
             background: rgba(60, 60, 70, 0.9);
             transform: scale(1.05);
         }
@@ -126,16 +162,20 @@
             top: 6px;
         }
 
-        .menu-toggle.active span {
+        .sidebar.closed ~ .menu-toggle span {
+            background: #fff;
+        }
+
+        .sidebar:not(.closed) ~ .menu-toggle span {
             background: transparent;
         }
 
-        .menu-toggle.active span::before {
+        .sidebar:not(.closed) ~ .menu-toggle span::before {
             top: 0;
             transform: rotate(45deg);
         }
 
-        .menu-toggle.active span::after {
+        .sidebar:not(.closed) ~ .menu-toggle span::after {
             top: 0;
             transform: rotate(-45deg);
         }
@@ -333,27 +373,17 @@
         <span></span>
     </div>
 
+    <button class="info-toggle" id="infoToggleBtn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+    </button>
+
     <div class="sidebar" id="sidebar">
         <h2 style="margin-bottom: 20px; font-size: 24px;">Staccade</h2>
         
-        <div class="info-box">
-            <h4 class="collapsible" id="infoToggle">About & Instructions</h4>
-            <div class="collapsible-content" id="infoContent">
-                <p>Staccade uses the Troxler effect to induce meditative states. When you fixate on the central point, peripheral patterns naturally fade from your vision.</p>
-                <p><strong>Instructions:</strong></p>
-                <p>1. Focus on the central white dot</p>
-                <p>2. Keep your gaze steady - patterns will fade</p>
-                <p>3. Use peripheral fading as meditation anchor</p>
-                <p>4. Adjust settings to your preference</p>
-                <p><strong>Tips:</strong> Dim room lighting and sit 50-70cm from screen for best effect.</p>
-                <a href="https://github.com/1ps0/staccade" target="_blank" class="github-link">
-                    <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                    </svg>
-                    View on GitHub
-                </a>
-            </div>
-        </div>
 
         <div class="control-group">
             <h3>Presets</h3>
@@ -373,10 +403,18 @@
                 <option value="dots">Dot Array</option>
                 <option value="mandala">Mandala</option>
                 <option value="spiral">Spiral</option>
+                <option value="grid">Scintillating Grid</option>
+                <option value="drift">Peripheral Drift</option>
+                <option value="moire">Moiré Waves</option>
+                <option value="afterimage">Afterimage Ghosts</option>
+                <option value="opticflow">Optic Flow</option>
+                <option value="stroboscopic">Stroboscopic Motion</option>
+                <option value="kanizsa">Kanizsa Triangles</option>
+                <option value="breathingdots">Breathing Dots</option>
             </select>
 
             <label>Effect Intensity: <span id="intensityVal">50</span>%</label>
-            <input type="range" id="intensity" min="10" max="100" value="50">
+            <input type="range" id="intensity" min="0" max="150" value="50">
 
             <label>Fade Speed: <span id="fadeSpeedVal">6</span>s</label>
             <input type="range" id="fadeSpeed" min="2" max="15" value="6" step="0.5">
@@ -429,6 +467,45 @@
         </div>
     </div>
 
+    <div class="info-panel" id="infoPanel">
+        <h2 style="margin-bottom: 20px; font-size: 24px;">About & Instructions</h2>
+        
+        <div class="info-box">
+            <p>Staccade uses the Troxler effect to induce meditative states. When you fixate on the central point, peripheral patterns naturally fade from your vision.</p>
+            
+            <h3 style="margin-top: 20px; margin-bottom: 10px; font-size: 18px;">Instructions</h3>
+            <ol style="padding-left: 20px; line-height: 1.8;">
+                <li>Focus on the central white dot</li>
+                <li>Keep your gaze steady - patterns will fade</li>
+                <li>Use peripheral fading as meditation anchor</li>
+                <li>Adjust settings to your preference</li>
+            </ol>
+            
+            <h3 style="margin-top: 20px; margin-bottom: 10px; font-size: 18px;">Tips</h3>
+            <ul style="padding-left: 20px; line-height: 1.8;">
+                <li>Dim room lighting for best effect</li>
+                <li>Sit 50-70cm from screen</li>
+                <li>Start with shorter sessions</li>
+                <li>Breathe naturally and relax</li>
+            </ul>
+            
+            <h3 style="margin-top: 20px; margin-bottom: 10px; font-size: 18px;">Keyboard Shortcuts</h3>
+            <ul style="padding-left: 20px; line-height: 1.8;">
+                <li><strong>Spacebar:</strong> Start/Stop session</li>
+                <li><strong>Escape:</strong> Toggle menu</li>
+            </ul>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <a href="https://github.com/1ps0/staccade" target="_blank" class="github-link">
+                    <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    View on GitHub
+                </a>
+            </div>
+        </div>
+    </div>
+
     <div class="timer" id="timer" style="display: none;">
         <span id="timerDisplay">00:00</span>
     </div>
@@ -460,17 +537,15 @@
         const sidebar = document.getElementById('sidebar');
         
         menuToggle.addEventListener('click', () => {
-            menuToggle.classList.toggle('active');
-            sidebar.classList.toggle('open');
+            sidebar.classList.toggle('closed');
         });
 
-        // Info box toggle
-        const infoToggle = document.getElementById('infoToggle');
-        const infoContent = document.getElementById('infoContent');
+        // Info panel toggle
+        const infoToggleBtn = document.getElementById('infoToggleBtn');
+        const infoPanel = document.getElementById('infoPanel');
         
-        infoToggle.addEventListener('click', () => {
-            infoToggle.classList.toggle('collapsed');
-            infoContent.classList.toggle('collapsed');
+        infoToggleBtn.addEventListener('click', () => {
+            infoPanel.classList.toggle('open');
         });
 
         // Control bindings
@@ -512,6 +587,30 @@
                     break;
                 case 'spiral':
                     drawSpiral(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'grid':
+                    drawScintillatingGrid(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'drift':
+                    drawPeripheralDrift(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'moire':
+                    drawMoirePattern(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'afterimage':
+                    drawAfterimage(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'opticflow':
+                    drawOpticFlow(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'stroboscopic':
+                    drawStroboscopicMotion(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'kanizsa':
+                    drawKanizsaTriangles(centerX, centerY, intensity, colorScheme, time);
+                    break;
+                case 'breathingdots':
+                    drawBreathingDots(centerX, centerY, intensity, colorScheme, time);
                     break;
             }
             
@@ -599,6 +698,757 @@
             }
             
             ctx.restore();
+        }
+
+        function drawScintillatingGrid(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const gridSize = 40;
+            const lineWidth = 4;
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            
+            // Draw white grid lines
+            ctx.strokeStyle = '#ffffff' + Math.floor(intensity * 0.4 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = lineWidth;
+            
+            // Vertical lines
+            for (let x = gridSize; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Horizontal lines
+            for (let y = gridSize; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Draw intersection dots (creates the scintillation illusion)
+            for (let x = gridSize; x < canvas.width; x += gridSize) {
+                for (let y = gridSize; y < canvas.height; y += gridSize) {
+                    const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
+                    if (dist > 60) {
+                        const opacity = (Math.sin((time / fadeSpeed + dist / 200) * Math.PI * 2) + 1) / 2;
+                        ctx.fillStyle = '#000000' + Math.floor(opacity * intensity * 0.5 * 255).toString(16).padStart(2, '0');
+                        ctx.beginPath();
+                        ctx.arc(x, y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        function drawPeripheralDrift(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const segments = 24;
+            const rings = 4;
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            
+            for (let r = 1; r <= rings; r++) {
+                const radius = r * 80;
+                
+                for (let i = 0; i < segments; i++) {
+                    const angle = (i / segments) * Math.PI * 2;
+                    const nextAngle = ((i + 1) / segments) * Math.PI * 2;
+                    
+                    // Create sawtooth luminance pattern for drift illusion
+                    const phase = (time / fadeSpeed + r) % 1;
+                    const brightness = (i % 4 < 2) ? 0.2 : 0.8;
+                    const opacity = brightness * intensity * 0.5;
+                    
+                    ctx.fillStyle = colors[0] + Math.floor(opacity * 255).toString(16).padStart(2, '0');
+                    
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, angle, nextAngle);
+                    ctx.arc(cx, cy, radius - 20, nextAngle, angle, true);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Add contrasting edges
+                    ctx.strokeStyle = (brightness > 0.5 ? '#000000' : '#ffffff') + '40';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawMoirePattern(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const lineSpacing = 6;
+            const rotation = time / fadeSpeed * 0.2;
+            
+            ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.3 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 2;
+            
+            // First grid
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            for (let x = -400; x <= 400; x += lineSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(x, -400);
+                ctx.lineTo(x, 400);
+                ctx.stroke();
+            }
+            ctx.restore();
+            
+            // Second grid (counter-rotating)
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-rotation * 0.7);
+            for (let x = -400; x <= 400; x += lineSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(x, -400);
+                ctx.lineTo(x, 400);
+                ctx.stroke();
+            }
+            ctx.restore();
+            
+            // Third grid (different angle)
+            if (intensity > 0.5) {
+                ctx.strokeStyle = colors[1] + Math.floor(intensity * 0.2 * 255).toString(16).padStart(2, '0');
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(rotation * 1.5);
+                for (let y = -400; y <= 400; y += lineSpacing * 1.2) {
+                    ctx.beginPath();
+                    ctx.moveTo(-400, y);
+                    ctx.lineTo(400, y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawAfterimage(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const phase = Math.floor(time / fadeSpeed) % 3;
+            
+            // Create high contrast shapes that switch to complementary colors
+            const shapes = [
+                { x: cx - 150, y: cy, r: 60 },
+                { x: cx + 150, y: cy, r: 60 },
+                { x: cx, y: cy - 150, r: 60 },
+                { x: cx, y: cy + 150, r: 60 }
+            ];
+            
+            shapes.forEach((shape, i) => {
+                const isInverted = (phase + i) % 2 === 0;
+                
+                // Draw shape
+                ctx.fillStyle = isInverted ? 
+                    '#00ff00' + Math.floor(intensity * 0.8 * 255).toString(16).padStart(2, '0') :
+                    '#ff00ff' + Math.floor(intensity * 0.8 * 255).toString(16).padStart(2, '0');
+                
+                ctx.beginPath();
+                ctx.arc(shape.x, shape.y, shape.r, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Add sharp edge for stronger afterimage
+                ctx.strokeStyle = isInverted ? '#ff00ff' : '#00ff00';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            });
+            
+            // Central fixation enhancer
+            ctx.fillStyle = '#ffffff' + Math.floor(intensity * 0.3 * 255).toString(16).padStart(2, '0');
+            ctx.beginPath();
+            ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawOpticFlow(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const numLines = 32;
+            const speed = time * fadeSpeed * 0.5;
+            
+            ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.4 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 2;
+            
+            // Create radial flow from center - simulates forward motion
+            for (let i = 0; i < numLines; i++) {
+                const angle = (i / numLines) * Math.PI * 2;
+                const baseRadius = 50;
+                
+                // Draw multiple segments along each radial line
+                for (let r = 0; r < 5; r++) {
+                    const radiusOffset = ((speed + r * 100) % 500);
+                    const startRadius = baseRadius + radiusOffset;
+                    const endRadius = startRadius + 50;
+                    
+                    // Fade based on distance from center
+                    const distanceFade = 1 - (radiusOffset / 500);
+                    ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.4 * distanceFade * 255).toString(16).padStart(2, '0');
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(
+                        cx + Math.cos(angle) * startRadius,
+                        cy + Math.sin(angle) * startRadius
+                    );
+                    ctx.lineTo(
+                        cx + Math.cos(angle) * endRadius,
+                        cy + Math.sin(angle) * endRadius
+                    );
+                    ctx.stroke();
+                }
+            }
+            
+            // Add perpendicular flow for depth perception
+            if (intensity > 0.5) {
+                const horizonY = cy - 100;
+                ctx.strokeStyle = colors[1] + Math.floor(intensity * 0.2 * 255).toString(16).padStart(2, '0');
+                
+                for (let x = -10; x <= 10; x++) {
+                    const xPos = cx + x * 40;
+                    const yOffset = ((speed * 2) % 200) - 100;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(xPos, horizonY + yOffset);
+                    ctx.lineTo(cx + x * 20, cy + 200);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawStroboscopicMotion(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const numPositions = 8;
+            const radius = 200;
+            
+            // Calculate current and previous positions for apparent motion
+            const currentPos = Math.floor(time * fadeSpeed) % numPositions;
+            const prevPos = (currentPos - 1 + numPositions) % numPositions;
+            const prevPrevPos = (currentPos - 2 + numPositions) % numPositions;
+            
+            // Draw trail of positions to create motion illusion
+            for (let i = 0; i < numPositions; i++) {
+                const angle = (i / numPositions) * Math.PI * 2;
+                const x = cx + Math.cos(angle) * radius;
+                const y = cy + Math.sin(angle) * radius;
+                
+                let opacity = 0;
+                if (i === currentPos) {
+                    opacity = intensity * 0.8;
+                } else if (i === prevPos) {
+                    opacity = intensity * 0.4;
+                } else if (i === prevPrevPos) {
+                    opacity = intensity * 0.2;
+                }
+                
+                if (opacity > 0) {
+                    ctx.fillStyle = colors[0] + Math.floor(opacity * 255).toString(16).padStart(2, '0');
+                    ctx.beginPath();
+                    ctx.arc(x, y, 30, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Add motion blur effect
+                    const blurAngle = angle + Math.PI / numPositions;
+                    ctx.strokeStyle = colors[0] + Math.floor(opacity * 0.5 * 255).toString(16).padStart(2, '0');
+                    ctx.lineWidth = 20;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(
+                        x - Math.cos(blurAngle) * 40,
+                        y - Math.sin(blurAngle) * 40
+                    );
+                    ctx.stroke();
+                }
+            }
+            
+            // Add central reference point
+            ctx.fillStyle = '#ffffff' + Math.floor(intensity * 0.3 * 255).toString(16).padStart(2, '0');
+            ctx.beginPath();
+            ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawKanizsaTriangles(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const rotation = time / fadeSpeed * 0.3;
+            
+            // Draw pac-man shapes that create illusory triangle
+            const positions = [
+                { x: cx, y: cy - 150 },
+                { x: cx - 130, y: cy + 75 },
+                { x: cx + 130, y: cy + 75 }
+            ];
+            
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            ctx.translate(-cx, -cy);
+            
+            positions.forEach((pos, i) => {
+                // Draw pac-man inducer
+                ctx.fillStyle = colors[0] + Math.floor(intensity * 0.6 * 255).toString(16).padStart(2, '0');
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 50, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Cut out triangle section
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.translate(pos.x, pos.y);
+                ctx.rotate((i * 2 * Math.PI / 3) + Math.PI);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(60, -35);
+                ctx.lineTo(60, 35);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            });
+            
+            // Add line segments for stronger illusion
+            ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.3 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 3;
+            
+            for (let i = 0; i < 3; i++) {
+                const start = positions[i];
+                const end = positions[(i + 1) % 3];
+                
+                // Draw partial lines
+                ctx.beginPath();
+                ctx.moveTo(start.x * 0.6 + cx * 0.4, start.y * 0.6 + cy * 0.4);
+                ctx.lineTo(start.x * 0.8 + cx * 0.2, start.y * 0.8 + cy * 0.2);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(end.x * 0.8 + cx * 0.2, end.y * 0.8 + cy * 0.2);
+                ctx.lineTo(end.x * 0.6 + cx * 0.4, end.y * 0.6 + cy * 0.4);
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+        }
+
+        function drawBreathingDots(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const breathPhase = Math.sin(time / fadeSpeed * Math.PI) * 0.5 + 0.5;
+            
+            // Create expanding/contracting dot field
+            const baseRadius = 150;
+            const numRings = 5;
+            const dotsPerRing = 12;
+            
+            for (let ring = 1; ring <= numRings; ring++) {
+                const ringRadius = baseRadius * ring / numRings;
+                const expandedRadius = ringRadius * (1 + breathPhase * 0.3);
+                
+                for (let i = 0; i < dotsPerRing; i++) {
+                    const angle = (i / dotsPerRing) * Math.PI * 2 + (ring * 0.2);
+                    const x = cx + Math.cos(angle) * expandedRadius;
+                    const y = cy + Math.sin(angle) * expandedRadius;
+                    
+                    // Size and opacity based on breathing phase and ring position
+                    const dotSize = 8 * (1 + breathPhase * 0.5) * (1 - ring / numRings * 0.3);
+                    const opacity = intensity * 0.5 * (1 - breathPhase * 0.3) * (1 - ring / numRings * 0.4);
+                    
+                    ctx.fillStyle = colors[0] + Math.floor(opacity * 255).toString(16).padStart(2, '0');
+                    ctx.beginPath();
+                    ctx.arc(x, y, dotSize, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Add connecting lines for flow perception
+                    if (i > 0 && intensity > 0.5) {
+                        const prevAngle = ((i - 1) / dotsPerRing) * Math.PI * 2 + (ring * 0.2);
+                        const prevX = cx + Math.cos(prevAngle) * expandedRadius;
+                        const prevY = cy + Math.sin(prevAngle) * expandedRadius;
+                        
+                        ctx.strokeStyle = colors[1] + Math.floor(opacity * 0.3 * 255).toString(16).padStart(2, '0');
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(prevX, prevY);
+                        ctx.lineTo(x, y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            // Central breathing indicator
+            const centralSize = 15 * (1 + breathPhase * 0.5);
+            ctx.fillStyle = '#ffffff' + Math.floor(intensity * 0.4 * 255).toString(16).padStart(2, '0');
+            ctx.beginPath();
+            ctx.arc(cx, cy, centralSize, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawPinnaBrelstaff(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const numRings = 6;
+            
+            for (let ring = 1; ring <= numRings; ring++) {
+                const radius = ring * 50;
+                const segments = ring * 12;
+                
+                for (let i = 0; i < segments; i++) {
+                    const angle = (i / segments) * Math.PI * 2;
+                    const x = cx + Math.cos(angle) * radius;
+                    const y = cy + Math.sin(angle) * radius;
+                    
+                    // Angled lines create rotation illusion
+                    const lineAngle = angle + (ring % 2 ? 0.3 : -0.3);
+                    const lineLength = 20;
+                    
+                    ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.5 * 255).toString(16).padStart(2, '0');
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(
+                        x - Math.cos(lineAngle) * lineLength/2,
+                        y - Math.sin(lineAngle) * lineLength/2
+                    );
+                    ctx.lineTo(
+                        x + Math.cos(lineAngle) * lineLength/2,
+                        y + Math.sin(lineAngle) * lineLength/2
+                    );
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawEbbinghaus(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const pulse = Math.sin(time / fadeSpeed * Math.PI) * 0.3 + 1;
+            
+            // Central circle
+            ctx.fillStyle = colors[0] + Math.floor(intensity * 0.6 * 255).toString(16).padStart(2, '0');
+            ctx.beginPath();
+            ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Surrounding circles
+            const positions = [
+                { x: cx - 200, y: cy, size: 15 * pulse },
+                { x: cx + 200, y: cy, size: 60 / pulse },
+                { x: cx, y: cy - 200, size: 15 * pulse },
+                { x: cx, y: cy + 200, size: 60 / pulse }
+            ];
+            
+            positions.forEach(pos => {
+                // Draw surrounding circles
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i / 6) * Math.PI * 2;
+                    const x = pos.x + Math.cos(angle) * (pos.size + 40);
+                    const y = pos.y + Math.sin(angle) * (pos.size + 40);
+                    
+                    ctx.fillStyle = colors[1] + Math.floor(intensity * 0.4 * 255).toString(16).padStart(2, '0');
+                    ctx.beginPath();
+                    ctx.arc(x, y, pos.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Central reference
+                ctx.fillStyle = colors[0] + Math.floor(intensity * 0.6 * 255).toString(16).padStart(2, '0');
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 30, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawMullerLyer(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const pulse = Math.sin(time / fadeSpeed * Math.PI) * 0.2 + 1;
+            
+            const arrows = [
+                { x: cx - 150, y: cy - 100, type: 'in' },
+                { x: cx + 150, y: cy - 100, type: 'out' },
+                { x: cx - 150, y: cy + 100, type: 'out' },
+                { x: cx + 150, y: cy + 100, type: 'in' }
+            ];
+            
+            ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.6 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 3;
+            
+            arrows.forEach(arrow => {
+                const length = 100 * pulse;
+                
+                // Main line
+                ctx.beginPath();
+                ctx.moveTo(arrow.x - length/2, arrow.y);
+                ctx.lineTo(arrow.x + length/2, arrow.y);
+                ctx.stroke();
+                
+                // Arrow heads
+                const arrowSize = 30;
+                const arrowAngle = arrow.type === 'in' ? 0.5 : 2.64;
+                
+                // Left arrowhead
+                ctx.beginPath();
+                ctx.moveTo(arrow.x - length/2, arrow.y);
+                ctx.lineTo(
+                    arrow.x - length/2 + Math.cos(arrowAngle) * arrowSize,
+                    arrow.y + Math.sin(arrowAngle) * arrowSize
+                );
+                ctx.moveTo(arrow.x - length/2, arrow.y);
+                ctx.lineTo(
+                    arrow.x - length/2 + Math.cos(-arrowAngle) * arrowSize,
+                    arrow.y + Math.sin(-arrowAngle) * arrowSize
+                );
+                
+                // Right arrowhead
+                ctx.moveTo(arrow.x + length/2, arrow.y);
+                ctx.lineTo(
+                    arrow.x + length/2 - Math.cos(arrowAngle) * arrowSize,
+                    arrow.y - Math.sin(arrowAngle) * arrowSize
+                );
+                ctx.moveTo(arrow.x + length/2, arrow.y);
+                ctx.lineTo(
+                    arrow.x + length/2 - Math.cos(-arrowAngle) * arrowSize,
+                    arrow.y - Math.sin(-arrowAngle) * arrowSize
+                );
+                ctx.stroke();
+            });
+        }
+
+        function drawCafeWall(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const tileWidth = 40;
+            const tileHeight = 20;
+            const rows = Math.floor(canvas.height / tileHeight);
+            const cols = Math.floor(canvas.width / tileWidth);
+            
+            ctx.strokeStyle = '#888888' + Math.floor(intensity * 0.4 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 2;
+            
+            for (let row = 0; row < rows; row++) {
+                const offset = row % 2 ? tileWidth / 2 : 0;
+                
+                for (let col = 0; col < cols; col++) {
+                    const x = col * tileWidth + offset;
+                    const y = row * tileHeight;
+                    
+                    // Alternate black and white tiles
+                    ctx.fillStyle = (row + col) % 2 ? 
+                        '#ffffff' + Math.floor(intensity * 0.7 * 255).toString(16).padStart(2, '0') :
+                        '#000000' + Math.floor(intensity * 0.7 * 255).toString(16).padStart(2, '0');
+                    
+                    ctx.fillRect(x, y, tileWidth, tileHeight);
+                }
+                
+                // Mortar lines
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function drawFraserSpiral(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const rotation = time / fadeSpeed * 0.2;
+            
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            
+            // Draw concentric circles with twisted cord pattern
+            for (let r = 30; r < 300; r += 30) {
+                const segments = Math.floor(r * 0.5);
+                
+                for (let i = 0; i < segments; i++) {
+                    const angle = (i / segments) * Math.PI * 2;
+                    const x = Math.cos(angle) * r;
+                    const y = Math.sin(angle) * r;
+                    
+                    // Alternating black/white segments create spiral illusion
+                    ctx.fillStyle = i % 2 ? 
+                        '#ffffff' + Math.floor(intensity * 0.5 * 255).toString(16).padStart(2, '0') :
+                        '#000000' + Math.floor(intensity * 0.5 * 255).toString(16).padStart(2, '0');
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            ctx.restore();
+        }
+
+        function drawLeviantEnigma(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const numRings = 5;
+            const numRays = 36;
+            
+            // Draw radial rays
+            ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.3 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 2;
+            
+            for (let i = 0; i < numRays; i++) {
+                const angle = (i / numRays) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(
+                    cx + Math.cos(angle) * 300,
+                    cy + Math.sin(angle) * 300
+                );
+                ctx.stroke();
+            }
+            
+            // Draw concentric rings
+            ctx.strokeStyle = colors[1] + Math.floor(intensity * 0.6 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 15;
+            
+            for (let i = 1; i <= numRings; i++) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, i * 50, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawStereokinetic(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const rotation = time / fadeSpeed;
+            
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            
+            // Draw ellipses at different angles for 3D effect
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI;
+                ctx.save();
+                ctx.rotate(angle);
+                
+                ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.5 * 255).toString(16).padStart(2, '0');
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 150, 50, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+            
+            ctx.restore();
+        }
+
+        function drawBenhamDisk(cx, cy, intensity, scheme, time) {
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const rotation = time / fadeSpeed * 2;
+            
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            
+            // Half black, half white with arc patterns
+            ctx.fillStyle = '#000000' + Math.floor(intensity * 0.8 * 255).toString(16).padStart(2, '0');
+            ctx.beginPath();
+            ctx.arc(0, 0, 200, 0, Math.PI);
+            ctx.fill();
+            
+            ctx.fillStyle = '#ffffff' + Math.floor(intensity * 0.8 * 255).toString(16).padStart(2, '0');
+            ctx.beginPath();
+            ctx.arc(0, 0, 200, Math.PI, Math.PI * 2);
+            ctx.fill();
+            
+            // Arc patterns for subjective colors
+            ctx.strokeStyle = '#000000' + Math.floor(intensity * 0.6 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 4;
+            
+            for (let i = 0; i < 4; i++) {
+                const startAngle = Math.PI + (i * 0.3);
+                const endAngle = startAngle + 0.2;
+                
+                for (let r = 60; r < 180; r += 30) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r, startAngle, endAngle);
+                    ctx.stroke();
+                }
+            }
+            
+            ctx.restore();
+        }
+
+        function drawLilacChaser(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const numDots = 12;
+            const radius = 150;
+            const currentGap = Math.floor(time * fadeSpeed) % numDots;
+            
+            for (let i = 0; i < numDots; i++) {
+                if (i === currentGap) continue; // Create gap
+                
+                const angle = (i / numDots) * Math.PI * 2;
+                const x = cx + Math.cos(angle) * radius;
+                const y = cy + Math.sin(angle) * radius;
+                
+                // Magenta dots
+                ctx.fillStyle = '#ff00ff' + Math.floor(intensity * 0.6 * 255).toString(16).padStart(2, '0');
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Add blur for better afterimage
+                ctx.fillStyle = '#ff00ff' + Math.floor(intensity * 0.2 * 255).toString(16).padStart(2, '0');
+                ctx.beginPath();
+                ctx.arc(x, y, 25, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Central fixation cross
+            ctx.strokeStyle = '#ffffff' + Math.floor(intensity * 0.5 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, cy);
+            ctx.lineTo(cx + 10, cy);
+            ctx.moveTo(cx, cy - 10);
+            ctx.lineTo(cx, cy + 10);
+            ctx.stroke();
+        }
+
+        function drawNeckerCubes(cx, cy, intensity, scheme, time) {
+            const colors = getColors(scheme);
+            const fadeSpeed = parseFloat(document.getElementById('fadeSpeed').value);
+            const pulse = Math.sin(time / fadeSpeed * Math.PI) * 0.1 + 1;
+            
+            const cubeSize = 60;
+            const positions = [
+                { x: cx - 150, y: cy - 100 },
+                { x: cx + 150, y: cy - 100 },
+                { x: cx, y: cy },
+                { x: cx - 150, y: cy + 100 },
+                { x: cx + 150, y: cy + 100 }
+            ];
+            
+            ctx.strokeStyle = colors[0] + Math.floor(intensity * 0.6 * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = 2;
+            
+            positions.forEach((pos, idx) => {
+                const s = cubeSize * pulse;
+                const offset = s * 0.4;
+                
+                // Front face
+                ctx.strokeRect(pos.x - s/2, pos.y - s/2, s, s);
+                
+                // Back face
+                ctx.strokeRect(pos.x - s/2 + offset, pos.y - s/2 - offset, s, s);
+                
+                // Connecting lines
+                ctx.beginPath();
+                ctx.moveTo(pos.x - s/2, pos.y - s/2);
+                ctx.lineTo(pos.x - s/2 + offset, pos.y - s/2 - offset);
+                ctx.moveTo(pos.x + s/2, pos.y - s/2);
+                ctx.lineTo(pos.x + s/2 + offset, pos.y - s/2 - offset);
+                ctx.moveTo(pos.x - s/2, pos.y + s/2);
+                ctx.lineTo(pos.x - s/2 + offset, pos.y + s/2 - offset);
+                ctx.moveTo(pos.x + s/2, pos.y + s/2);
+                ctx.lineTo(pos.x + s/2 + offset, pos.y + s/2 - offset);
+                ctx.stroke();
+            });
         }
 
         function getColors(scheme) {
